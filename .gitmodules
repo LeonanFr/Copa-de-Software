@@ -1,0 +1,12 @@
+[submodule "services/api-core"]
+	path = services/api-core
+	url = https://github.com/LeonanFr/Copa-de-Software-Api.git
+[submodule "services/orchestrator"]
+	path = services/orchestrator
+	url = https://github.com/LeonanFr/OrquestradorAlgoritmos.git
+[submodule "services/judge-executor"]
+	path = services/judge-executor
+	url = https://github.com/LeonanFr/AlgoritmosemRevezamento.git
+[submodule "services/arena-client"]
+	path = services/arena-client
+	url = https://github.com/LeonanFr/Algoritmos.git

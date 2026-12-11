@@ -1,0 +1,72 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: copa-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - copa_mongo_data:/data/db
+
+  api-core:
+    image: golang:1.23-alpine
+    container_name: copa-api-core
+    working_dir: /app
+    volumes:
+      - ./services/api-core:/app
+    command: sh -c "go mod download && go run ./cmd/api"
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=copa_software
+      - JWT_SECRET=${JWT_SECRET:-copa_dev_secret_key}
+    depends_on:
+      - mongodb
+
+  judge-executor:
+    build:
+      context: ./services/judge-executor
+    container_name: copa-judge-executor
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+
+  orchestrator:
+    image: golang:1.23-alpine
+    container_name: copa-orchestrator
+    working_dir: /app
+    volumes:
+      - ./services/orchestrator:/app
+    command: sh -c "go mod download && go run ./cmd/orchestrator"
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=copa_software
+      - EXECUTOR_URL=http://judge-executor:8082
+    depends_on:
+      - mongodb
+      - judge-executor
+
+  portal-web:
+    image: nginx:alpine
+    container_name: copa-portal-web
+    ports:
+      - "3000:80"
+    volumes:
+      - .:/usr/share/nginx/html:ro
+
+  arena-web:
+    image: nginx:alpine
+    container_name: copa-arena-web
+    ports:
+      - "3001:80"
+    volumes:
+      - ./services/arena-client:/usr/share/nginx/html:ro
+
+volumes:
+  copa_mongo_data:
